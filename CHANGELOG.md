@@ -8,6 +8,11 @@ All notable changes to BRouter are documented here. The format follows [Keep a C
 
 - Show the trip planner and in-app directions in the README with screenshots captured from BRouter.
 
+### Fixed
+
+- Restore hosted walking and cycling directions using the current HeiGIT API.
+  The directions base URL can also be set in the server environment.
+
 ## [0.1.1]
 
 ### Fixed

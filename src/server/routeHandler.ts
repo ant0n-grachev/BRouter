@@ -1,7 +1,7 @@
 import type { RoutedPath, RoutingRequest } from '../features/navigation/routingTypes.ts';
 import type { LatLon } from '../types.ts';
 
-const ORS_BASE_URL = 'https://api.openrouteservice.org/v2/directions';
+const DEFAULT_DIRECTIONS_URL = 'https://api.heigit.org/openrouteservice/v2/directions';
 const MADISON_CENTER = { lat: 43.0731, lon: -89.4012 };
 const MAX_DISTANCE_FROM_MADISON_METERS = 25 * 1_609.344;
 const MAX_BODY_BYTES = 4_096;
@@ -14,6 +14,7 @@ const MAX_CACHE_ENTRIES = 32;
 export interface RouteHandlerOptions {
   apiKey?: string;
   getApiKey?: () => string | undefined;
+  directionsUrl?: string;
   fetch?: typeof fetch;
   now?: () => number;
   sleep?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
@@ -233,6 +234,7 @@ function routeError(status: number, error: string): RouteResult {
 
 export function createRouteHandler(options: RouteHandlerOptions = {}) {
   const fetchImpl = options.fetch ?? globalThis.fetch;
+  const directionsUrl = options.directionsUrl?.trim().replace(/\/+$/, '') || DEFAULT_DIRECTIONS_URL;
   const now = options.now ?? Date.now;
   const sleep = options.sleep ?? abortableSleep;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -273,7 +275,7 @@ export function createRouteHandler(options: RouteHandlerOptions = {}) {
       const profile = body.mode === 'walking' ? 'foot-walking' : 'cycling-regular';
       const providerResponse = await schedule(
         () =>
-          fetchImpl(`${ORS_BASE_URL}/${profile}/geojson`, {
+          fetchImpl(`${directionsUrl}/${profile}/geojson`, {
             method: 'POST',
             headers: {
               authorization: apiKey,
@@ -391,6 +393,7 @@ export function createRouteHandler(options: RouteHandlerOptions = {}) {
 
 const productionHandler = createRouteHandler({
   getApiKey: () => process.env.OPENROUTESERVICE_API_KEY,
+  directionsUrl: process.env.OPENROUTESERVICE_DIRECTIONS_URL,
 });
 
 export function handleRouteRequest(request: Request): Promise<Response> {

@@ -107,6 +107,10 @@ navigation route is substituted when a directions request fails.
    environment variable available to **Functions**. Do not prefix it with `VITE_`
    or commit it. Netlify serves the endpoint at `/.netlify/functions/route`.
 
+The Directions API defaults to `https://api.heigit.org/openrouteservice/v2/directions`.
+Set `OPENROUTESERVICE_DIRECTIONS_URL` in `.env.local` or the Netlify Functions
+environment to change the base URL, including the `/v2/directions` path.
+
 Without the key, navigation reports that routing is not configured and offers a
 retry. Station and journey features still work. The free service has usage
 limits ([current plans](https://openrouteservice.org/plans/)). Requests are cached

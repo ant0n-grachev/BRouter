@@ -114,7 +114,7 @@ describe('createRouteHandler', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`https://api.openrouteservice.org/v2/directions/${profile}/geojson`);
+    expect(url).toBe(`https://api.heigit.org/openrouteservice/v2/directions/${profile}/geojson`);
     expect(init.headers).toEqual({
       authorization: 'server-secret',
       'content-type': 'application/json',
@@ -148,6 +148,23 @@ describe('createRouteHandler', () => {
       durationSeconds: 300,
     });
     expect(JSON.stringify(payload)).not.toContain('server-secret');
+  });
+
+  it('sends directions requests to the configured base URL', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(orsResponse());
+    const handler = createRouteHandler({
+      apiKey: 'server-secret',
+      directionsUrl: ' https://routing.example.test/openrouteservice/v2/directions/ ',
+      fetch: fetchMock,
+    });
+
+    const response = await handler(incoming());
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      'https://routing.example.test/openrouteservice/v2/directions/cycling-regular/geojson',
+      expect.objectContaining({ method: 'POST' }),
+    );
   });
 
   it('caches matching routes and spaces different outbound requests by 1500ms', async () => {

@@ -51,8 +51,11 @@ function sendResponse(response: Response, outgoing: ServerResponse): Promise<voi
   });
 }
 
-function routingMiddlewarePlugin(apiKey: string | undefined): Plugin {
-  const handler = createRouteHandler({ apiKey });
+function routingMiddlewarePlugin(
+  apiKey: string | undefined,
+  directionsUrl: string | undefined,
+): Plugin {
+  const handler = createRouteHandler({ apiKey, directionsUrl });
   const install = (middlewares: {
     use: (
       route: string,
@@ -122,6 +125,9 @@ export default defineConfig(({ mode }) => {
   const serverEnvironment = loadEnv(mode, process.cwd(), '');
   const routingApiKey =
     process.env.OPENROUTESERVICE_API_KEY ?? serverEnvironment.OPENROUTESERVICE_API_KEY;
+  const directionsUrl =
+    process.env.OPENROUTESERVICE_DIRECTIONS_URL ??
+    serverEnvironment.OPENROUTESERVICE_DIRECTIONS_URL;
 
   return {
     // Netlify owns the explicit SPA navigation fallback. Keeping Vite's preview
@@ -130,7 +136,7 @@ export default defineConfig(({ mode }) => {
     appType: 'mpa',
     plugins: [
       react(),
-      routingMiddlewarePlugin(routingApiKey),
+      routingMiddlewarePlugin(routingApiKey, directionsUrl),
       VitePWA({
         injectRegister: false,
         manifest: false,
